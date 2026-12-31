@@ -173,7 +173,8 @@ class Overlay final : public Plugin, public InputEventFilter {
     }
 
 public:
-    Overlay() : InputEventFilter(InputFilterOrder::ScreenEdge)
+    // Let KGlobalAccel see both modifiers before filtering the chord for clients.
+    Overlay() : InputEventFilter(InputFilterOrder::Effects)
     {
         input()->installInputEventFilter(this);
         connect(workspace(), &Workspace::windowActivated, this, [this](Window *w) {
