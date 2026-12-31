@@ -45,6 +45,12 @@ kwriteconfig6 --file kwinrc --group Plugins --key wetypexoverlayEnabled --type b
 
 保持 KDE 默认的单按 Win 打开应用程序启动器设置。在空白编辑器中分别按 Ctrl → Win 和 Win → Ctrl，每种按法各试两次，分别先松 Ctrl 和先松 Win。四次听写均应只输入一次文字，期间启动器不应弹出。测试前后各单按一次 Win，确认启动器仍能正常打开。
 
+### 远程窗口回归测试
+
+Remmina 和 RustDesk 中，插件暂存先按下的 Ctrl 或 Win。若下一个键组成听写快捷键，两个键的按下、松开和相应的修饰状态都留在本机。其他按键、鼠标点击或滚轮会先恢复暂存的修饰键。单独按下再松开时，客户端会在松开时收到这次按键。
+
+在隔离的 Wayland 测试环境中，可用模拟远程窗口验证协议事件。仅对空白测试客户端开启 WAYLAND_DEBUG，勿记录实际远程会话。使用默认 XKB 修饰键映射，依次测试左 Ctrl+C、左 Win+F11、单按左 Win、四种左 Ctrl+左 Win 听写顺序、再次单按左 Win。每次听写都等待一次 Ctrl+V 完成再进行下一次。将测试客户端的协议输出传给 `python3 tests/check_remote_trace.py`，检查是否多出按键或修饰键状态变化。
+
 ## 数据与限制
 
 - 识别方式沿用 WeTypeX 设置。使用在线识别时会将语音交给上游服务。仓库不包含微信输入法引擎、模型或账号数据。

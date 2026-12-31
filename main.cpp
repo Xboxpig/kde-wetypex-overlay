@@ -39,6 +39,8 @@ static bool unlocked()
     return waylandServer() && !waylandServer()->isScreenLocked();
 }
 
+#include "remotechord.h"
+
 template<typename T> bool sensitive(T *input)
 {
     if (!input || !input->isEnabled()) return false;
@@ -49,6 +51,7 @@ template<typename T> bool sensitive(T *input)
 }
 
 class Overlay final : public Plugin, public InputEventFilter {
+    RemoteChord chordFilter;
     QPointer<Window> target;
     QPointer<QProcess> job;
     quint32 swallowed = 0;
@@ -176,8 +179,17 @@ public:
     // Let KGlobalAccel see both modifiers before filtering the chord for clients.
     Overlay() : InputEventFilter(InputFilterOrder::Effects)
     {
+        chordFilter.injecting = [this] { return injecting; };
+        chordFilter.begin = [this](Window *w, bool latched) {
+            if (recording && toggle) stop();
+            else if (!job && w) start(w, latched);
+        };
+        chordFilter.release = [this] { if (!toggle) stop(); };
+        chordFilter.latch = [this] { if (recording) toggle = true; };
+        input()->installInputEventFilter(&chordFilter);
         input()->installInputEventFilter(this);
         connect(workspace(), &Workspace::windowActivated, this, [this](Window *w) {
+            chordFilter.focusChanged();
             if (target != w) detach();
         });
         auto seat = waylandServer()->seat();
