@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.22)
+project(wetypexoverlay LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets DBus)
+find_package(KWin REQUIRED)
+add_library(wetypexoverlay MODULE main.cpp)
+set_target_properties(wetypexoverlay PROPERTIES PREFIX "")
+target_link_libraries(wetypexoverlay PRIVATE KWin::kwin)
+add_executable(preview preview.cpp)
+target_link_libraries(preview PRIVATE Qt6::Quick)
+
+include(GNUInstallDirs)
+set(KWIN_PLUGIN_DIR "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt6/plugins/kwin/plugins"
+    CACHE PATH "Directory scanned by KWin for native plugins")
+install(TARGETS wetypexoverlay LIBRARY DESTINATION "${KWIN_PLUGIN_DIR}")
+install(TARGETS preview RUNTIME DESTINATION /usr/local/lib/wetypexoverlay)
+install(FILES voice.py DESTINATION /usr/local/lib/wetypexoverlay)
